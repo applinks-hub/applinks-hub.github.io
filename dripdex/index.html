@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DRIPDEX</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0b0b;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .box{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+  .dot{width:14px;height:14px;border-radius:50%;background:#7b5cff;animation:p 1s infinite ease-in-out}
+  @keyframes p{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1);opacity:1}}
+  h1{font-size:22px;margin:18px 0 6px}
+  p{color:#aaa;margin:0;font-size:15px;max-width:320px}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="dot" id="dot"></div>
+  <h1 id="t">DRIPDEX lädt …</h1>
+  <p id="s">Du wirst gleich weitergeleitet.</p>
+</div>
+<script>
+(function () {
+  function offline() {
+    document.getElementById('dot').style.display = 'none';
+    document.getElementById('t').textContent = 'DRIPDEX ist gerade offline';
+    document.getElementById('s').textContent = 'Schau in ein paar Minuten nochmal vorbei.';
+  }
+  fetch('url.txt?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.text() : ''; })
+    .then(function (u) {
+      u = (u || '').trim();
+      if (/^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?$/i.test(u) || /^https:\/\//i.test(u)) {
+        location.replace(u + location.search + location.hash);
+      } else { offline(); }
+    })
+    .catch(offline);
+})();
+</script>
+</body>
+</html>
